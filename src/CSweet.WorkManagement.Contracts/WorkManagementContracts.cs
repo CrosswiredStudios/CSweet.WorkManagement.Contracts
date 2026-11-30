@@ -26,6 +26,7 @@ public static class WorkManagementCapabilityNames
     public const string ItemCreate = "work.item.create";
     public const string ItemTypesReadV1 = "work.item.types.read.v1";
     public const string ItemPlanningReviseV1 = "work.item.planning.revise.v1";
+    public const string PlanningChangeSetV1 = "work.item.planning.change-set.v1";
     public const string ItemApprovalDecideV1 = "work.item.approval.decide.v1";
     public const string ItemFinalizeDelivery = "work.item.delivery.finalize";
     public const string ItemComment = "work.item.comment";
@@ -71,7 +72,7 @@ public static class WorkManagementCapabilityNames
         BoardRead, BoardCreate, BoardConfigure, BoardConfigureColumns,
         ItemRead, ItemCreate, ItemTypesReadV1, ItemPlanningReviseV1, ItemApprovalDecideV1,
         ItemFinalizeDelivery, ItemComment, ItemCommentsRead, ItemCommentUpdateV1, ItemCommentDeleteV1,
-        ItemEstimate, ItemMove, ItemTransfer,
+        ItemEstimate, ItemMove, ItemTransfer, ItemCancel, PlanningChangeSetV1,
         SprintRead, SprintCreate,
         SprintManageScope, SprintManageCapacity, SprintCarryOver, SprintReadReports,
         OrchestrationRead, OrchestrationPreflight, OrchestrationStart, OrchestrationPause,
