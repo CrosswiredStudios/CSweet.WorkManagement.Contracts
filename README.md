@@ -1,6 +1,6 @@
 # C-Sweet Work Management Contracts
 
-Version 5.13.0 lets a work retry wake its owner to reconcile changed inputs before resuming a linked collaboration. [Release notes](releases/5.13.0.md)
+Version 5.14.0 adds atomic planning revisions and retirement of dependent work. [Release notes](releases/5.14.0.md)
 
 Version 5.11.0 adds optional exact dependency references to personal-work waits and defer commands. Existing waits remain readable. See [release notes](releases/5.11.0.md).
 
