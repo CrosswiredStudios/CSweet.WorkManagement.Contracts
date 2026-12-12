@@ -218,7 +218,19 @@ public sealed record MediaProviderSummary(
     string PackageVersion,
     IReadOnlyList<string> OperationTypeKeys,
     JsonElement ConfigurationSchemas,
-    bool Eligible);
+    bool Eligible)
+{
+    public IReadOnlyList<MediaProviderOperation> Operations { get; init; } = [];
+}
+
+public sealed record MediaProviderOperation(Guid Id, string Name, string OperationTypeKey, bool IsDefault);
+
+/// <summary>Retained routing identity. An empty WorkstreamId requires a validated conversation and message.</summary>
+public sealed record MediaJobOrigin(Guid? ConversationId = null, Guid? MessageId = null,
+    Guid? DelegationId = null, Guid? AssignmentWorkId = null);
+
+/// <summary>Resume the same leased assignment when its accepted job is terminal.</summary>
+public sealed record MediaJobWait(Guid JobId);
 
 public sealed record ReadMediaProviderCatalogRequest(IReadOnlyList<string>? OperationTypeKeys = null);
 
@@ -229,9 +241,16 @@ public sealed record RequestMediaJobRequest(
     string OperationTypeKey,
     JsonElement Input,
     JsonElement Configuration,
-    string IdempotencyKey);
+    string IdempotencyKey)
+{
+    public MediaJobOrigin? Origin { get; init; }
+}
 
-public sealed record ReadMediaJobRequest(Guid? JobId = null, Guid? WorkstreamId = null);
+public sealed record ReadMediaJobRequest(Guid? JobId = null, Guid? WorkstreamId = null)
+{
+    public string? IdempotencyKey { get; init; }
+    public bool PendingDelivery { get; init; }
+}
 public sealed record CancelMediaJobRequest(Guid JobId, long ExpectedRevision, string Reason, string IdempotencyKey);
 public sealed record ReferenceMediaAssetRequest(Guid AssetId, Guid WorkstreamId, string PurposeTypeKey);
 
@@ -259,7 +278,11 @@ public sealed record MediaJob(
     string? ErrorMessage,
     long Revision,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt)
+{
+    public MediaJobOrigin? Origin { get; init; }
+    public Guid? OperationConfigurationId { get; init; }
+}
 
 public sealed record MediaJobAsset(
     Guid Id, string FileName, string ContentType, long Size, string Sha256,

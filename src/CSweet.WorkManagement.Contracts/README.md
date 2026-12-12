@@ -1,6 +1,6 @@
 # C-Sweet Work Management Contracts
 
-Version 5.14.0 adds atomic planning revisions and retirement of dependent work.
+Version 5.15.0 adds atomic planning revisions and retirement of dependent work.
 
 Version 5.11.0 adds optional `PersonalTodoDependency` references to waits and defer commands. The platform reconciles authorized current resource state without relying on notification delivery or wait-message wording. Existing waits remain readable.
 
