@@ -9,6 +9,7 @@ public static class WorkManagementCapabilityNames
     public const string ExecutionRun = "work.execution.run";
     public const string OrchestrationRead = "work.orchestration.read";
     public const string OrchestrationPreflight = "work.orchestration.preflight";
+    public const string OrchestrationReplanV1 = "work.orchestration.replan.v1";
     public const string OrchestrationStart = "work.orchestration.start";
     public const string OrchestrationPause = "work.orchestration.pause";
     public const string OrchestrationResume = "work.orchestration.resume";
@@ -75,7 +76,7 @@ public static class WorkManagementCapabilityNames
         ItemEstimate, ItemMove, ItemTransfer, ItemCancel, PlanningChangeSetV1,
         SprintRead, SprintCreate,
         SprintManageScope, SprintManageCapacity, SprintCarryOver, SprintReadReports,
-        OrchestrationRead, OrchestrationPreflight, OrchestrationStart, OrchestrationPause,
+        OrchestrationRead, OrchestrationPreflight, OrchestrationStart, OrchestrationReplanV1, OrchestrationPause,
         OrchestrationResume, OrchestrationCancel, OrchestrationRetry, OrchestrationDecideApproval,
         OrchestrationConfigureSoftwareTemplate, OrchestrationConfigureProfileV1,
         FlowMetricsReadV1, ExecutionRun,
