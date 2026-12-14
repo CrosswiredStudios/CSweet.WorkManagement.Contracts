@@ -735,6 +735,9 @@ public static class WorkItemVerificationKinds
 /// <summary>One piece of evidence a ticket's candidate must carry.</summary>
 public sealed record WorkItemVerificationRequirement(string Kind)
 {
+    /// <summary>Additional observation surfaces needed beyond the packaged application.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? RequiredSurfaces { get; init; }
     /// <summary>The page must show a canvas (game renderers).</summary>
     public bool RequireCanvas { get; init; }
     /// <summary>The renderer must obtain a WebGL context.</summary>
@@ -854,6 +857,25 @@ public static class WorkItemVerifications
         return issues;
     }
 
+    /// <summary>Return the evidence gap before dispatch. A source checkout can also test a locally built
+    /// site, but it cannot stand in for an independent check of a specific deployed package.</summary>
+    public static string? VerificationGap(WorkItemPlanningSpecification? planning)
+    {
+        var surfaces = planning?.Verifications?.SelectMany(v => v.RequiredSurfaces ?? []).Distinct().ToArray() ?? [];
+        // Older plans lack typed surfaces. Ask for clarification on explicit server commands
+        // paired with a browser obligation. Never silently convert them to static-site checks.
+        if (surfaces.Length == 0 && BrowserSmoke(planning) != null &&
+            planning?.AcceptanceCriteria?.Any(c => c != null && System.Text.RegularExpressions.Regex.IsMatch(c,
+                @"\bnpm\s+run\s+(?:dev|preview)\b", System.Text.RegularExpressions.RegexOptions.CultureInvariant)) == true)
+            return "Project manager must identify the browser origin for development or preview commands. Declare the required QA surfaces and arrange isolated service access if needed.";
+        if (surfaces.Any(s => s is not ("source" or "packaged-site")))
+            return "Project manager must arrange an isolated QA runner for the requested service or preview origin before review. Packaged-site checks cannot prove server behavior.";
+        if (surfaces.Contains("packaged-site") && (surfaces.Contains("source") ||
+            planning?.Constraints?.Contains("QA requires source inspection.", StringComparer.Ordinal) == true))
+            return "Project manager must arrange source inspection and packaged-site evidence on the same revision before QA.";
+        return null;
+    }
+
     /// <summary>
     /// <see cref="Validate(IReadOnlyList{WorkItemVerificationRequirement}?)"/> plus checks against the planning itself:
     /// interaction criterion indexes must name existing acceptance criteria, and live interaction needs a browser-smoke requirement.
@@ -861,6 +883,7 @@ public static class WorkItemVerifications
     public static IReadOnlyList<string> ValidatePlanning(WorkItemPlanningSpecification? planning)
     {
         var issues = Validate(planning?.Verifications).ToList();
+        if (VerificationGap(planning) is string gap) issues.Add(gap);
         if (BrowserInteraction(planning) is not { } interaction) return issues;
         var count = planning!.AcceptanceCriteria?.Count ?? 0;
         if ((interaction.CriterionIndexes ?? []).Any(i => i >= count))

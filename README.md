@@ -1,5 +1,7 @@
 # C-Sweet Work Management Contracts
 
+Version 5.17.0 adds pipeline readiness, assessment and verification surfaces.
+
 Version 5.16.1 adds atomic planning revisions and retirement of dependent work. [Release notes](releases/5.16.1.md)
 
 Version 5.11.0 adds optional exact dependency references to personal-work waits and defer commands. Existing waits remain readable. See [release notes](releases/5.11.0.md).

@@ -1,5 +1,7 @@
 # C-Sweet Work Management Contracts
 
+Version 5.17.0 adds pipeline readiness, assessment and verification surfaces.
+
 Version 5.16.1 adds atomic planning revisions and retirement of dependent work.
 
 Version 5.11.0 adds optional `PersonalTodoDependency` references to waits and defer commands. The platform reconciles authorized current resource state without relying on notification delivery or wait-message wording. Existing waits remain readable.

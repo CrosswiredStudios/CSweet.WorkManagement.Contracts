@@ -2,6 +2,7 @@ namespace CSweet.WorkManagement.Contracts;
 
 public static class ProjectPipelineCapabilities
 {
+    public const string Assess = "work.pipeline.assess.v1";
     public const string Read = "platform.pipeline.read.v1";
     public const string Propose = "platform.pipeline.propose.v1";
     public const string QaArtifact = "platform.pipeline.qa-artifact.v1";
@@ -10,7 +11,15 @@ public static class ProjectPipelineCapabilities
 
 public sealed record ReadProjectPipeline(Guid WorkstreamId);
 public sealed record ProposeProjectPipeline(Guid WorkstreamId, Guid RepositoryId,
-    WorkDeliveryBuildSpecification Build, string? WebRoot, long ExpectedRevision);
+    WorkDeliveryBuildSpecification Build, string? WebRoot, long ExpectedRevision)
+{
+    public Guid? AssessmentId { get; init; }
+}
+public sealed record AssessProjectPipeline(Guid WorkstreamId, Guid RepositoryId, Guid AssessmentId)
+{
+    public IReadOnlyList<string> BuildTerms { get; init; } = [];
+}
+public sealed record PipelineReadiness(Guid RepositoryId, string Status, string Action, Guid? ResolverId, Guid? AssessmentId, long Revision = 0);
 public sealed record PipelineDefinition(Guid RepositoryId, long Revision, string Status,
     WorkDeliveryBuildSpecification Build, string? WebRoot);
 public sealed record PipelineRunSummary(Guid Id, Guid RepositoryId, string CommitSha,
@@ -19,7 +28,10 @@ public sealed record EnvironmentDeployment(Guid RepositoryId, Guid BuildId, stri
     string ArtifactSha256, long Generation, string AccessReference);
 public sealed record ProjectPipelineSnapshot(Guid WorkstreamId, IReadOnlyList<PipelineDefinition> Definitions,
     IReadOnlyList<PipelineRunSummary> Runs, EnvironmentDeployment? Development, EnvironmentDeployment? Quality,
-    Guid? ReviewingStageId, int QueueLength);
+    Guid? ReviewingStageId, int QueueLength)
+{
+    public PipelineReadiness? Readiness { get; init; }
+}
 public sealed record QaDeployment(Guid ReservationId, Guid StageId, string CandidateDigest,
     EnvironmentDeployment Deployment, long Length);
 public sealed record ReadQaArtifact(Guid ReservationId, Guid AttemptId, long Generation, long Offset);

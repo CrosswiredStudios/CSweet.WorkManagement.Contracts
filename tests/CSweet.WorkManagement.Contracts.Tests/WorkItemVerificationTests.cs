@@ -5,6 +5,27 @@ public sealed class WorkItemVerificationTests
 {
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
 
+    [Theory]
+    [InlineData("npm run dev", null, true)]
+    [InlineData("npm run preview", null, true)]
+    [InlineData("preview", "preview-server", true)]
+    [InlineData("preview", "packaged-site", false)]
+    [InlineData("preview", "source", false)]
+    public void ServerObservationsNeedAnIsolatedRunner(string target, string? surface, bool gap)
+    {
+        var planning = new WorkItemPlanningSpecification([], [$"Observe canvas on {target}"])
+        {
+            Verifications = [new(WorkItemVerificationKinds.BrowserSmoke)
+                { RequiredSurfaces = surface == null ? null : [surface] }]
+        };
+        Assert.Equal(gap, WorkItemVerifications.VerificationGap(planning) != null);
+        Assert.Equal(gap, WorkItemVerifications.ValidatePlanning(planning).Count > 0);
+        Assert.NotNull(WorkItemVerifications.VerificationGap(planning with
+        {
+            Verifications = [new(WorkItemVerificationKinds.BrowserSmoke) { RequiredSurfaces = ["source", "packaged-site"] }]
+        }));
+    }
+
     [Fact]
     public void Legacy_planning_has_no_declaration_and_writes_no_field()
     {
