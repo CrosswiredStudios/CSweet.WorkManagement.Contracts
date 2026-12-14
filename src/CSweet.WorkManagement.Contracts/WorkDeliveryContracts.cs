@@ -219,6 +219,7 @@ public sealed record WorkExecutionAssignment(Guid ExecutionId, Guid StageExecuti
     public IReadOnlyList<string> PermittedOutcomes { get; init; } = [];
     public string? Handler { get; init; }
     public Guid? WorkflowTicketId { get; init; }
+    public QaDeployment? QualityDeployment { get; init; }
     /// <summary>Validate task authority without translating or dropping envelope fields.</summary>
     public WorkExecutionAssignment RequireTaskScope()
     {

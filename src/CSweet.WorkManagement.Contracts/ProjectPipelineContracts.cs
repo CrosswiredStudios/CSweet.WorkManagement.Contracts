@@ -1,0 +1,26 @@
+namespace CSweet.WorkManagement.Contracts;
+
+public static class ProjectPipelineCapabilities
+{
+    public const string Read = "platform.pipeline.read.v1";
+    public const string Propose = "platform.pipeline.propose.v1";
+    public const string QaArtifact = "platform.pipeline.qa-artifact.v1";
+    public const string Changed = "com.csweet.pipeline.changed.v1";
+}
+
+public sealed record ReadProjectPipeline(Guid WorkstreamId);
+public sealed record ProposeProjectPipeline(Guid WorkstreamId, Guid RepositoryId,
+    WorkDeliveryBuildSpecification Build, string? WebRoot, long ExpectedRevision);
+public sealed record PipelineDefinition(Guid RepositoryId, long Revision, string Status,
+    WorkDeliveryBuildSpecification Build, string? WebRoot);
+public sealed record PipelineRunSummary(Guid Id, Guid RepositoryId, string CommitSha,
+    string Trigger, string Status, Guid? BuildId, string? Diagnostic, DateTimeOffset CreatedAt);
+public sealed record EnvironmentDeployment(Guid RepositoryId, Guid BuildId, string CommitSha,
+    string ArtifactSha256, long Generation, string AccessReference);
+public sealed record ProjectPipelineSnapshot(Guid WorkstreamId, IReadOnlyList<PipelineDefinition> Definitions,
+    IReadOnlyList<PipelineRunSummary> Runs, EnvironmentDeployment? Development, EnvironmentDeployment? Quality,
+    Guid? ReviewingStageId, int QueueLength);
+public sealed record QaDeployment(Guid ReservationId, Guid StageId, string CandidateDigest,
+    EnvironmentDeployment Deployment, long Length);
+public sealed record ReadQaArtifact(Guid ReservationId, Guid AttemptId, long Generation, long Offset);
+public sealed record QaArtifactPage(long Offset, byte[] Content);
