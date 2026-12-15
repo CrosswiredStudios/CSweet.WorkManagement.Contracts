@@ -6,6 +6,18 @@ namespace CSweet.WorkManagement.Contracts.Tests;
 public sealed class TeamBuildSelectionTests
 {
     [Fact]
+    public void CoordinatorReceivesTheFailedCandidateAndBuilderAdvice()
+    {
+        var board = Guid.NewGuid();
+        var input = new CoordinatePipelineRecovery(board, new(Guid.NewGuid(), board, Guid.NewGuid(),
+            Guid.NewGuid(), Guid.NewGuid(), new string('a', 40), "custom", "T-1", "compile", "failed", 0),
+            new(PipelineRecovery.Repair));
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var wire = JsonSerializer.SerializeToElement(input, options);
+        Assert.Equal(input, wire.Deserialize<CoordinatePipelineRecovery>(options));
+    }
+
+    [Fact]
     public void AssessmentPreservesExactChoiceAndLegacyTermsNeverCreateOne()
     {
         var first = new AssessProjectPipeline(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()) { BuildTerms = ["sample"] };
