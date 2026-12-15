@@ -1,6 +1,8 @@
 # C-Sweet Work Management Contracts
 
-Version 5.18.0 adds the manager-authorized active sprint replan request and revision-bound inputs.
+Version 5.19.0 carries the team's explicit build selection in a project pipeline assessment.
+Use `PipelineSelectionOptions` as decision type data, keyed by the matching decision option ID.
+Only a decided option identifies a choice. The platform still verifies current grants and certification.
 
 Version 5.17.0 adds pipeline readiness, assessment and verification surfaces.
 
