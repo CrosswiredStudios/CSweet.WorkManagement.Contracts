@@ -1,0 +1,28 @@
+using System.Text.Json;
+using Xunit;
+
+namespace CSweet.WorkManagement.Contracts.Tests;
+
+public sealed class TeamBuildSelectionTests
+{
+    [Fact]
+    public void AssessmentPreservesExactChoiceAndLegacyTermsNeverCreateOne()
+    {
+        var first = new AssessProjectPipeline(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()) { BuildTerms = ["sample"] };
+        var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        Assert.Null(JsonSerializer.Deserialize<AssessProjectPipeline>(JsonSerializer.Serialize(first, json), json)!.Selection);
+        var provider = Guid.NewGuid();
+        var key = provider.ToString("N");
+        var options = new PipelineSelectionOptions(new Dictionary<string, PipelineSelection>
+        {
+            [key] = new(new(Guid.NewGuid(), provider, "sample.custom", "browser", JsonSerializer.SerializeToElement(new { mode = "team" })), "public")
+        });
+        var choice = JsonSerializer.Deserialize<PipelineSelectionOptions>(JsonSerializer.Serialize(options, json), json)!.PipelineChoices[key];
+        var request = first with { Selection = choice };
+        var saved = JsonSerializer.Deserialize<AssessProjectPipeline>(JsonSerializer.Serialize(request, json), json)!.Selection!;
+        Assert.Equal(provider, saved.Build.ProviderInstallationId);
+        Assert.Equal("sample.custom", saved.Build.RecipeKey);
+        Assert.Equal("team", saved.Build.Configuration.GetProperty("mode").GetString());
+        Assert.Equal("public", saved.WebRoot);
+    }
+}

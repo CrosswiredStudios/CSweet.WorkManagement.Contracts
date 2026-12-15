@@ -15,8 +15,14 @@ public sealed record ProposeProjectPipeline(Guid WorkstreamId, Guid RepositoryId
 {
     public Guid? AssessmentId { get; init; }
 }
+/// <summary>Team-authored selection. Neither a proposal nor an execution grant.</summary>
+public sealed record PipelineSelection(WorkDeliveryBuildSpecification Build, string? WebRoot);
+/// <summary>Decision type data. Keys correspond to exact option IDs.</summary>
+public sealed record PipelineSelectionOptions(IReadOnlyDictionary<string, PipelineSelection> PipelineChoices);
 public sealed record AssessProjectPipeline(Guid WorkstreamId, Guid RepositoryId, Guid AssessmentId)
 {
+    public PipelineSelection? Selection { get; init; }
+    /// <summary>Compatibility only. Planning terms do not select or approve tools.</summary>
     public IReadOnlyList<string> BuildTerms { get; init; } = [];
 }
 public sealed record PipelineReadiness(Guid RepositoryId, string Status, string Action, Guid? ResolverId, Guid? AssessmentId, long Revision = 0);
