@@ -1,6 +1,8 @@
 # C-Sweet Work Management Contracts
 
-Version 5.19.0 carries the team's explicit build selection in a project pipeline assessment.
+Version 5.20.0 adds scoped build diagnosis and delivery coordination for a failed QA candidate.
+The builder recommends a response and the board manager confirms it. Headquarters rechecks the
+pending reservation, policy and retry budget before acting. Neither callback grants QA approval.
 Use `PipelineSelectionOptions` as decision type data, keyed by the matching decision option ID.
 Only a decided option identifies a choice. The platform still verifies current grants and certification.
 

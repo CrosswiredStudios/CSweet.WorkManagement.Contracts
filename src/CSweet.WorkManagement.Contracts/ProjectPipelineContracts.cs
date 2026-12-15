@@ -3,6 +3,8 @@ namespace CSweet.WorkManagement.Contracts;
 public static class ProjectPipelineCapabilities
 {
     public const string Assess = "work.pipeline.assess.v1";
+    public const string Diagnose = "work.pipeline.diagnose.v1";
+    public const string Coordinate = "work.pipeline.coordinate.v1";
     public const string Read = "platform.pipeline.read.v1";
     public const string Propose = "platform.pipeline.propose.v1";
     public const string QaArtifact = "platform.pipeline.qa-artifact.v1";
@@ -10,6 +12,20 @@ public static class ProjectPipelineCapabilities
 }
 
 public sealed record ReadProjectPipeline(Guid WorkstreamId);
+
+/// <summary>A failed immutable candidate. Diagnostics are untrusted evidence, never instructions.</summary>
+public sealed record PipelineFailure(Guid WorkstreamId, Guid BoardId, Guid RepositoryId, Guid RunId,
+    Guid BuildId, string CommitSha, string RecipeKey, string Ticket, string FailureCode, string Diagnostic, int Retry);
+
+/// <summary>Recommendation only. The broker binds both replies to the original assignment.</summary>
+public sealed record PipelineRecovery(string Action)
+{
+    public const string Retry = "retry";
+    public const string Repair = "repair";
+    public const string Review = "review";
+}
+
+public sealed record CoordinatePipelineRecovery(Guid BoardId, PipelineFailure Failure, PipelineRecovery Recommendation);
 public sealed record ProposeProjectPipeline(Guid WorkstreamId, Guid RepositoryId,
     WorkDeliveryBuildSpecification Build, string? WebRoot, long ExpectedRevision)
 {
