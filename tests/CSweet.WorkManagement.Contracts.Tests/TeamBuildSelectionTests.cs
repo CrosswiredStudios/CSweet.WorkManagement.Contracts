@@ -6,6 +6,21 @@ namespace CSweet.WorkManagement.Contracts.Tests;
 public sealed class TeamBuildSelectionTests
 {
     [Fact]
+    public void RecipeRequirementsAreOptionalAndIndependentOfCertification()
+    {
+        var legacy = new { key = "sample", operations = new[] { "build" }, targetKeys = new[] { "web" },
+            configurationSchema = new {}, requiredEnvironmentProfileKeys = new[] { "linux" },
+            certificationFixtures = new[] { new { key = "fixture", resource = "fixtures/demo", expectedCheckKeys = new[] { "smoke" } } } };
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var recipe = JsonSerializer.SerializeToElement(legacy).Deserialize<ToolchainRecipeDefinition>(options)!;
+        Assert.Empty(recipe.ProjectRequirements);
+        var declared = recipe with { ProjectRequirements = ["Supply a site manifest"] };
+        var read = JsonSerializer.SerializeToElement(declared, options).Deserialize<ToolchainRecipeDefinition>(options)!;
+        Assert.Equal(declared.ProjectRequirements, read.ProjectRequirements);
+        Assert.Equal("smoke", Assert.Single(Assert.Single(read.CertificationFixtures).ExpectedCheckKeys));
+    }
+
+    [Fact]
     public void CoordinatorReceivesTheFailedCandidateAndBuilderAdvice()
     {
         var board = Guid.NewGuid();

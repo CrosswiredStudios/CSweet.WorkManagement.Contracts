@@ -64,7 +64,7 @@ public sealed record WorkDeliveryBranchBinding(Guid RepositoryId, string Scope, 
     /// <summary>When declared, create the target branch from this existing branch before preparing the source.</summary>
     public string? TargetBaseBranch { get; init; }
     public WorkDeliveryBuildSpecification? Build { get; init; }
-    /// <summary>certified-build (default) or compute-test. Compute tests authorize a review link, never public deployment.</summary>
+    /// <summary>certified-build (legacy default), repository-build or compute-test. Compute tests authorize a review link, never public deployment.</summary>
     public string ReadinessMode { get; init; } = "certified-build";
 }
 public sealed record WorkDeliveryBuildSpecification(Guid ToolchainDefinitionId, Guid ProviderInstallationId,
