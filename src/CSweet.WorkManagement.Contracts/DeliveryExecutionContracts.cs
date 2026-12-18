@@ -37,7 +37,11 @@ public sealed record ToolchainRecipeDefinition(
     IReadOnlyList<string> TargetKeys,
     JsonElement ConfigurationSchema,
     IReadOnlyList<string> RequiredEnvironmentProfileKeys,
-    IReadOnlyList<ToolchainCertificationFixture> CertificationFixtures);
+    IReadOnlyList<ToolchainCertificationFixture> CertificationFixtures)
+{
+    /// <summary>Project deliverables for planning. Provider fixture checks and execution grants are separate.</summary>
+    public IReadOnlyList<string> ProjectRequirements { get; init; } = [];
+}
 
 public sealed record ToolchainCertificationFixture(
     string Key,

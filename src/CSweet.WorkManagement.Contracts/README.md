@@ -1,5 +1,9 @@
 # C-Sweet Work Management Contracts
 
+Version 5.22.0 adds optional `ToolchainRecipeDefinition.ProjectRequirements` and
+`ProjectPipelineSnapshot.PlannedBuild`. Match the selected provider, definition, recipe and target
+against the eligible catalog. Requirements are planning data and confer no execution authority.
+
 Version 5.20.0 adds scoped build diagnosis and delivery coordination for a failed QA candidate.
 The builder recommends a response and the board manager confirms it. Headquarters rechecks the
 pending reservation, policy and retry budget before acting. Neither callback grants QA approval.
