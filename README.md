@@ -1,5 +1,9 @@
 # C-Sweet Work Management Contracts
 
+Version 5.23.0 shares strict v1 declaration parsing, inventory and software identity checks
+through `RepositoryPipelineRules`. The caller supplies bounded repository inputs.
+Validation is independent of project approval and execution permissions.
+
 Version 5.22.0 adds optional `ToolchainRecipeDefinition.ProjectRequirements` and
 `ProjectPipelineSnapshot.PlannedBuild`. Match the selected provider, definition, recipe and target
 against the eligible catalog. Requirements are planning data and confer no execution authority.
