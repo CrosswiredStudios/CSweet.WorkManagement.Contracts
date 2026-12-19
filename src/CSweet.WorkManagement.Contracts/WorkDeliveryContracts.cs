@@ -203,6 +203,23 @@ public sealed record WorkDeliveryPlanResponse(Guid Id, Guid WorkstreamId, string
     public IReadOnlyList<WorkDeliveryCorrection> Corrections { get; init; } = [];
 }
 
+/// <summary>One pre-integration measurement. Only the broker binds the current publication,
+/// assignment and requesting attempt. The check is untrusted prose, never a command or a grant.</summary>
+public sealed record ReviewVerification(Guid ReviewStageId, Guid ReviewAttemptId, Guid PublicationId,
+    Guid RepositoryId, string SourceCommitSha, string TargetCommitSha, int CriterionNumber, string Reason, string Check)
+{
+    public const string Stage = "review-verification";
+    public const string VerifierSkill = "review-verification-v1";
+    public const string ReviewerSkill = "review-evidence-v1";
+    public const string EvidenceKind = "review-measurement.v1";
+    public const string HistoryKind = "review-history.v1";
+    public const string SourceKind = "review-source.v1";
+    public const string Measured = "measured";
+}
+
+public sealed record ReviewMeasurement(ReviewVerification Request, Guid VerifierAttemptId,
+    WorkDeliveryReviewResult Observation, IReadOnlyList<WorkExecutionEvidence> Receipts);
+
 /// <summary>A real sprint identity exists only for Task scope. Aggregate reviews use DeliveryExecutionId.</summary>
 public sealed record WorkExecutionAssignment(Guid ExecutionId, Guid StageExecutionId,
     Guid AttemptId, Guid OrganizationId, Guid WorkstreamId, Guid BoardId, Guid? ItemId,
@@ -220,6 +237,8 @@ public sealed record WorkExecutionAssignment(Guid ExecutionId, Guid StageExecuti
     public string? Handler { get; init; }
     public Guid? WorkflowTicketId { get; init; }
     public QaDeployment? QualityDeployment { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ReviewVerification? Verification { get; init; }
     /// <summary>Validate task authority without translating or dropping envelope fields.</summary>
     public WorkExecutionAssignment RequireTaskScope()
     {

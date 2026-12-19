@@ -1,6 +1,6 @@
 # C-Sweet Work Management Contracts
 
-Version 5.23.0 shares strict v1 declaration parsing, inventory and software identity checks
+Version 5.24.0 shares strict v1 declaration parsing, inventory and software identity checks
 through `RepositoryPipelineRules`. The caller supplies bounded repository inputs.
 Validation is independent of project approval and execution permissions.
 
