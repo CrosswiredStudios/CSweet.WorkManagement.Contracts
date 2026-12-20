@@ -333,6 +333,7 @@ public sealed record PortfolioResponse(IReadOnlyList<PortfolioWorkstream> Workst
 
 public static class WorkstreamGateStatuses
 {
+    public const string NotApplicable = "NotApplicable";
     public const string Pending = "Pending";
     public const string Submitted = "Submitted";
     public const string Approved = "Approved";
@@ -360,9 +361,33 @@ public sealed record WorkstreamGateSummary(
 {
     /// <summary>Untouched evidence submitted with the approved project. This is not a gate decision.</summary>
     public bool HasInitialSubmission { get; init; }
+    public bool SupportsReview { get; init; }
+    public WorkstreamGateReview? Review { get; init; }
 }
 
-public sealed record ReadWorkstreamGatesRequest(Guid WorkstreamId, Guid? GateId = null);
+public static class WorkstreamGatePolicy
+{
+    public const string Managed = "gate-review";
+    public static string Decide(string key) => $"gate:{key}:decide";
+    public static string Build(string typeKey) => $"gate-build:{typeKey}";
+}
+
+/// <summary>Requested in a separate owner-approved change for projects predating managed reviews.</summary>
+public sealed record WorkstreamGatePlan(IReadOnlyList<string> SelectedKeys, string BuildTypeKey);
+
+public sealed record GateEvidence(EvidenceReference Reference, string Summary);
+
+/// <summary>Current project facts for the accountable manager. The server rechecks them on mutation.</summary>
+public sealed record WorkstreamGateReview(
+    IReadOnlyList<string> RequiredTypes, IReadOnlyList<string> ReviewerRoles,
+    IReadOnlyList<GateEvidence> Available, IReadOnlyList<EvidenceReference> Submitted,
+    string? Progress, string? Decision, bool Managed, bool CanDecide, bool OwnSubmission,
+    IReadOnlyList<string> CompletedWork);
+
+public sealed record ReadWorkstreamGatesRequest(Guid WorkstreamId, Guid? GateId = null)
+{
+    public bool IncludeReview { get; init; }
+}
 
 public sealed record SubmitWorkstreamGateRequest(
     Guid WorkstreamId,
@@ -370,7 +395,11 @@ public sealed record SubmitWorkstreamGateRequest(
     long ExpectedRevision,
     IReadOnlyList<EvidenceReference> Evidence,
     string Summary,
-    string IdempotencyKey);
+    string IdempotencyKey)
+{
+    /// <summary>Save a manager's explanation without submitting incomplete evidence for approval.</summary>
+    public bool ProgressOnly { get; init; }
+}
 
 public sealed record DecideWorkstreamGateRequest(
     Guid WorkstreamId,

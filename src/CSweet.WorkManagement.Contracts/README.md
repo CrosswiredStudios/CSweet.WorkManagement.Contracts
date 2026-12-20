@@ -1,5 +1,7 @@
 # C-Sweet Work Management Contracts
 
+Version 5.27.0 adds optional manager gate review data, evidence-bound progress reporting and approved gate selection for retained projects. Existing gate reads remain compatible.
+
 Version 5.26.0 adds `AdvanceWorkstreamLifecycleRequest` and `EvaluatedBuildMilestone`. A manager requests one phase transition with exact project and gate revisions. `WorkstreamGateSummary.HasInitialSubmission` defaults to false for older hosts.
 
 Version 5.26.0 shares strict v1 declaration parsing, inventory and software identity checks
