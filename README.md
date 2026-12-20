@@ -1,6 +1,8 @@
 # C-Sweet Work Management Contracts
 
-Version 5.24.0 shares strict v1 declaration parsing, inventory and software identity checks
+Version 5.26.0 adds `AdvanceWorkstreamLifecycleRequest` and `EvaluatedBuildMilestone`. A manager requests one phase transition with exact project and gate revisions. `WorkstreamGateSummary.HasInitialSubmission` defaults to false for older hosts.
+
+Version 5.26.0 shares strict v1 declaration parsing, inventory and software identity checks
 through `RepositoryPipelineRules`. The caller supplies bounded repository inputs.
 Validation is independent of project approval and execution permissions.
 
@@ -93,3 +95,15 @@ Forecast-driven planning exposes additive completion ranges, elapsed-history sam
 5.4.0 adds `WorkItemVerificationRequirement`, `WorkItemVerificationKinds` (`browser-smoke`) and `WorkItemVerifications`. `WorkItemPlanningSpecification.Verifications` is `null` on tickets planned before 5.4.0 and an explicit list afterwards; an empty list means planning declared no special verification. The author, the technical reviewer and QA read this one declaration instead of inferring browser evidence from criteria text.
 
 5.3.0 adds `WorkDeliveryCorrection`, `CoordinateWorkDeliveryCorrectionRequest`, plan correction state, and the manager-scoped `work.delivery.correction.coordinate.v1` capability. Correction handoffs are independent of sprint closure and incident presentation.
+
+## Document handoffs
+
+Publish mandatory content and any required layout in the ticket requirements, constraints and acceptance criteria before assigning work. Include any referenced specification as an accessible, versioned input. Review the exact delivered revision against that request. A role's preferred outline is optional.
+
+If the author cannot produce a valid draft after local correction and nothing was published, it may request another attempt by returning the following fields on the current stage and attempt. The summary is free text in any language.
+
+```json
+{"disposition":"Blocked","outcomeCode":"blocked","summary":"La propuesta quedó vacía.","diagnostics":["draft-correction-required:v1"],"output":{},"evidence":[]}
+```
+
+Use this signal only for an author's own correctable draft. Report missing evidence, permissions, independent review findings and human decisions separately. Managers check the current assignment, ownership, prior requests and retry budget. No particular SDK or wording is required.

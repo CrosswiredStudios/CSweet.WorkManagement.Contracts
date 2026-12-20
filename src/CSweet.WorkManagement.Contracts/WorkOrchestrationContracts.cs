@@ -37,6 +37,24 @@ public static class WorkExecutionDiagnostics
     /// update or an operator's investigation. The summary carries the agent's exact reason.
     /// </summary>
     public const string AgentDefect = "agent-defect:v1";
+
+    /// <summary>
+    /// The author could not produce a valid draft before publication. A fresh attempt on the
+    /// unchanged assignment can correct it. Use as the sole diagnostic on a blocked outcome
+    /// with empty evidence and an empty output object. Describe the problem in the summary.
+    /// Never use for missing inputs, authority, review findings or failed platform operations.
+    /// This is a request for consideration, not permission to retry.
+    /// </summary>
+    public const string DraftCorrectionRequired = "draft-correction-required:v1";
+
+    /// <summary>Recognize only an unambiguous, pre-publication request from the current execution.</summary>
+    public static bool IsDraftCorrection(WorkExecutionOutcomeV1? outcome, Guid stageId) =>
+        stageId != Guid.Empty && outcome is
+        {
+            Disposition: WorkExecutionDispositions.Blocked, OutcomeCode: "blocked",
+            Diagnostics: [DraftCorrectionRequired], Evidence: [], Output.ValueKind: JsonValueKind.Object
+        } && outcome.StageExecutionId == stageId && outcome.AttemptId != Guid.Empty &&
+        !string.IsNullOrWhiteSpace(outcome.Summary) && !outcome.Output.EnumerateObject().Any();
 }
 
 public static class WorkMergeModes

@@ -9,6 +9,7 @@ public static class WorkstreamCapabilityNames
     public const string PlanProposeV2 = "platform.workstream.plan.propose.v2";
     public const string ChangeProposeV1 = "platform.workstream.change.propose.v1";
     public const string CompleteDeliveryV1 = "platform.workstream.delivery.complete.v1";
+    public const string AdvanceLifecycleV1 = "platform.workstream.lifecycle.advance.v1";
     public const string GateReadV1 = "platform.workstream.gate.read.v1";
     public const string GateSubmitV1 = "platform.workstream.gate.submit.v1";
     public const string GateDecideV1 = "platform.workstream.gate.decide.v1";
@@ -282,6 +283,25 @@ public sealed record WorkstreamChangeProposalRequest(
     string Rationale,
     string IdempotencyKey);
 
+/// <summary>Record one verified phase transition. Does not decide a gate or change the approved scope.</summary>
+public sealed record AdvanceWorkstreamLifecycleRequest(
+    Guid WorkstreamId,
+    long ExpectedRevision,
+    string ProfileDefinitionDigest,
+    string FromStage,
+    string ToStage,
+    Guid GateId,
+    long ExpectedGateRevision,
+    string IdempotencyKey)
+{
+    public EvaluatedBuildMilestone? EvaluatedBuild { get; init; }
+}
+
+/// <summary>Exact evidence for entering a build evaluation phase before its formal exit review.</summary>
+public sealed record EvaluatedBuildMilestone(
+    Guid PackageId, int PackageVersion, Guid BuildId, string SourceRevision,
+    Guid EvaluationId, long EvaluationRevision);
+
 public sealed record WorkstreamTeamAssignment(
     Guid Id,
     Guid WorkstreamId,
@@ -336,7 +356,11 @@ public sealed record WorkstreamGateSummary(
     string LifecycleStage,
     string Status,
     long Revision,
-    DateTimeOffset? DueAt);
+    DateTimeOffset? DueAt)
+{
+    /// <summary>Untouched evidence submitted with the approved project. This is not a gate decision.</summary>
+    public bool HasInitialSubmission { get; init; }
+}
 
 public sealed record ReadWorkstreamGatesRequest(Guid WorkstreamId, Guid? GateId = null);
 

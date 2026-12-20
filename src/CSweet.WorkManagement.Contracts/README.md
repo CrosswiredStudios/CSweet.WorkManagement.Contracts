@@ -1,6 +1,8 @@
 # C-Sweet Work Management Contracts
 
-Version 5.24.0 shares strict v1 declaration parsing, inventory and software identity checks
+Version 5.26.0 adds `AdvanceWorkstreamLifecycleRequest` and `EvaluatedBuildMilestone`. A manager requests one phase transition with exact project and gate revisions. `WorkstreamGateSummary.HasInitialSubmission` defaults to false for older hosts.
+
+Version 5.26.0 shares strict v1 declaration parsing, inventory and software identity checks
 through `RepositoryPipelineRules`. The caller supplies bounded repository inputs.
 Validation is independent of project approval and execution permissions.
 
@@ -66,3 +68,15 @@ Version 3.18.0 adds the canonical orchestration approval decision capability for
 Version 3.21.0 adds optional LatestOutcome to orchestration stage reads for delivery review. Older responses omit it.
 
 Forecast-driven planning exposes additive completion ranges, elapsed-history sample counts, unestimated and blocked item counts, generation time and basis through `WorkSprintForecast`. Missing dates never prevent planning. Forecasts do not grant spending, acceptance or release authority.
+
+## Document handoffs
+
+Publish mandatory content and any required layout in the ticket requirements, constraints and acceptance criteria before assigning work. Include any referenced specification as an accessible, versioned input. Review the exact delivered revision against that request. A role's preferred outline is optional.
+
+If the author cannot produce a valid draft after local correction and nothing was published, it may request another attempt by returning the following fields on the current stage and attempt. The summary is free text in any language.
+
+```json
+{"disposition":"Blocked","outcomeCode":"blocked","summary":"La propuesta quedó vacía.","diagnostics":["draft-correction-required:v1"],"output":{},"evidence":[]}
+```
+
+Use this signal only for an author's own correctable draft. Report missing evidence, permissions, independent review findings and human decisions separately. Managers check the current assignment, ownership, prior requests and retry budget. No particular SDK or wording is required.
