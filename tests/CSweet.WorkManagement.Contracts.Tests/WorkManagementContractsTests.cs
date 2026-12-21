@@ -6,6 +6,23 @@ namespace CSweet.WorkManagement.Contracts.Tests;
 public sealed class WorkManagementContractsTests
 {
     [Fact]
+    public void PlanningEvidenceIsOptionalAndKeepsUnknownCostsDistinctFromZero()
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var request = new ReadWorkFlowMetricsRequest(Guid.NewGuid());
+        Assert.DoesNotContain("includePlanning", JsonSerializer.Serialize(request, options));
+        Assert.Null(JsonSerializer.Deserialize<WorkFlowMetricsReport>("{}", options)!.Planning);
+        var history = new WorkDraftHistory(1, 0, 0, 0, 1, 12, 12, 1, 0, null, 0, null, null) { Deferred = 1 };
+        var advice = new WorkPlanningDeferral("next", "revision-1", "The interface may change.", "After validation");
+        Assert.Equal(advice, JsonSerializer.SerializeToElement(advice, options).Deserialize<WorkPlanningDeferral>(options));
+        var evidence = new WorkPlanningEvidence(0, null, 0, null, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            history, history, false) { Revision = "evidence" };
+        var json = JsonSerializer.Serialize(new { planning = evidence }, options);
+        Assert.Equal(evidence, JsonSerializer.Deserialize<WorkFlowMetricsReport>(json, options)!.Planning);
+        Assert.Null(JsonSerializer.Deserialize<WorkPlanningIncrement>("""{"key":"existing","title":"Old summary"}""", options)!.Provisional);
+    }
+
+    [Fact]
     public void ForecastRangeIsAdditiveAndOldPayloadsRemainReadable()
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
