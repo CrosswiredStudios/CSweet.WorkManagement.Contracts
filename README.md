@@ -1,5 +1,9 @@
 # C-Sweet Work Management Contracts
 
+Version 5.28.0 adds optional planning evidence to `work.flow-metrics.read.v1`. Set `ReadWorkFlowMetricsRequest.IncludePlanning` and check `WorkFlowMetricsReport.Planning` for availability. A board manager can include a `WorkPlanningIncrement` under `boardIncrement` in a coordination request to distinguish provisional preparation. Missing history and unpriced calls stay explicit. No planning policy or execution permission is implied.
+
+When invited to defer a provisional request, a collaborator may reply with a final `WorkPlanningDeferral` artifact. Copy the increment key and request revision. The caller validates the binding. Deferred sessions contribute to usage and are counted separately from draft turnaround. Earlier unpublished returns may still contain reusable work.
+
 Version 5.27.0 adds optional manager gate review data, evidence-bound progress reporting and approved gate selection for retained projects. Existing gate reads remain compatible.
 
 Version 5.26.0 adds `AdvanceWorkstreamLifecycleRequest` and `EvaluatedBuildMilestone`. A manager requests one phase transition with exact project and gate revisions. `WorkstreamGateSummary.HasInitialSubmission` defaults to false for older hosts.
