@@ -171,12 +171,21 @@ public sealed record WorkDeliveryComputeEvidence(Guid RepositoryId, string Commi
     string Url, DateTimeOffset UrlExpiresAt);
 public sealed record WorkDeliveryValidationEvidence(Guid RepositoryId, string CommitSha, string Command,
     int ExitCode, bool Succeeded, string Output);
-public sealed record ReadWorkDeliveryEvidenceRequest(Guid PlanId, Guid ExecutionId, Guid? RepositoryId = null);
+public sealed record ReadWorkDeliveryEvidenceRequest(Guid PlanId, Guid ExecutionId, Guid? RepositoryId = null)
+{
+    /// <summary>Byte offset of the requested archive page. Omit for the legacy complete response.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ArchiveOffset { get; init; }
+}
 public sealed record WorkDeliveryDocumentContent(Guid ArtifactId, Guid RevisionId, string Sha256, string Content);
 public sealed record WorkDeliveryEvidenceResponse(WorkDeliveryCandidate Candidate,
     IReadOnlyList<WorkDeliveryDocumentContent> Documents, byte[]? Archive = null,
     string? ArchiveSha256 = null, string? CommitSha = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ArchiveOffset { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ArchiveLength { get; init; }
     public IReadOnlyList<DeliveryBuildV2> Builds { get; init; } = [];
     public IReadOnlyList<WorkDeliveryChildEvidence> Children { get; init; } = [];
 }
