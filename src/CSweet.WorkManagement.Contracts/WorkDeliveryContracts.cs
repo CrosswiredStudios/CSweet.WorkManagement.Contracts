@@ -103,6 +103,9 @@ public sealed record ReadWorkDeliveryPlansRequest(Guid WorkstreamId, Guid? PlanI
 public sealed record ControlWorkDeliveryPlanRequest(Guid PlanId, long ExpectedRevision,
     string Action, string IdempotencyKey, string? Reason = null)
 {
+    /// <summary>For return-review-criteria only. Preserve the unresolved obligations and re-review the retained document.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ReturnReviewCriteria? ReturnCriteria { get; init; }
     /// <summary>Exact manager-approved planning delta. Unlisted changes cannot be adopted by reconciliation.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<WorkPlanningRevisionChange>? PlanningChanges { get; init; }
@@ -111,6 +114,10 @@ public sealed record ControlWorkDeliveryPlanRequest(Guid PlanId, long ExpectedRe
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<WorkDeliveryOriginalInput>? PreservedInputs { get; init; }
 }
+public sealed record ReturnReviewCriteria(Guid ItemId, long ItemRevision, long PlanningRevision,
+    Guid StageId, Guid AttemptId, IReadOnlyList<ReviewCriterionOwner> Owners);
+/// <summary>Zero-based position in the pinned ticket. The linked open issue must already carry this exact check.</summary>
+public sealed record ReviewCriterionOwner(int CriterionIndex, Guid IssueId, long IssueRevision);
 public sealed record WorkPlanningRevisionChange(Guid ItemId, long FromRevision, long ToRevision);
 public sealed record WorkDeliveryOriginalInput(Guid ItemId,string DeliverySpecificationJson,
     Guid? AccountableOrganizationUserId,IReadOnlyList<WorkStageAssignment> Stages);
