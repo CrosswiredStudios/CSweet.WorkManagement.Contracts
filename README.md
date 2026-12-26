@@ -1,6 +1,6 @@
 # C-Sweet Work Management Contracts
 
-Version 5.30.0 adds the optional `ReturnCriteria` field to `ControlWorkDeliveryPlanRequest`. The `return-review-criteria` action lets the assigned manager move misplaced checks back to linked open issues at a stopped document review. It preserves the document, review history and independent review obligation.
+Version 5.31.0 adds the optional `ReturnCriteria` field to `ControlWorkDeliveryPlanRequest`. The `return-review-criteria` action lets the assigned manager move misplaced checks back to linked open issues at a stopped document review. It preserves the document, review history and independent review obligation.
 
 Version 5.29.0 adds optional archive paging to `work.delivery.evidence.read.v1`. Set `ArchiveOffset` to zero for the first page. Advance by the actual byte count until `ArchiveLength` is reached. Verify the candidate, commit, offsets, total length and full archive SHA-256 before use. Omitting the offset keeps the original behavior.
 

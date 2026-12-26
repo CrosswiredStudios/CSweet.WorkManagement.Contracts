@@ -12,6 +12,9 @@ public sealed record ProjectDeclaration(int Version, ProjectStep[] Steps, Projec
 {
     public SoftwareItem[] Software { get; init; } = [];
     public ProjectEnvironment? Environment { get; init; }
+    /// <summary>A named, fixed platform recipe. Cannot be combined with arbitrary steps.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ManagedBuild { get; init; }
 }
 public sealed record ProjectEnvironment(string Os, string Architecture, ProjectResources Resources)
 {

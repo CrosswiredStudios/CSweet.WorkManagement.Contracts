@@ -7,6 +7,7 @@ namespace CSweet.WorkManagement.Contracts;
 /// <summary>Pure v1 repository checks. A valid declaration grants no software, compute or publication access.</summary>
 public static class RepositoryPipelineRules
 {
+    public const string OfficeNodeStatic = "office-node-static-v1";
     public const int MaximumDeclarationBytes = 262144;
     public const int MaximumLockfileBytes = 4194304;
     private static readonly JsonSerializerOptions Schema = new(JsonSerializerDefaults.Web)
@@ -64,6 +65,11 @@ public static class RepositoryPipelineRules
                 throw new InvalidDataException("Invalid output id, kind or path.");
         if (plan.Outputs.Count(o => o.Kind == "static-site") > 1)
             throw new InvalidDataException("Choose a single QA site.");
+        if (plan.ManagedBuild != null && plan is not
+            { ManagedBuild: OfficeNodeStatic, Steps.Length: 0, Software.Length: 0,
+              Environment: { Os: "linux", TemplateId: not null },
+              Outputs: [{ Kind: "static-site", Path: "dist" }] })
+            throw new InvalidDataException("Use office-node-static-v1 with its Linux template, empty steps, no additional software and one static-site output at dist.");
         foreach (var item in plan.Software) Identity(item);
         return plan;
     }

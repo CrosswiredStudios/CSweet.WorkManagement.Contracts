@@ -13,6 +13,25 @@ public class RepositoryPipelineRulesTests
         Assert.Throws<JsonException>(() => RepositoryPipelineRules.Parse(Encoding.UTF8.GetBytes(json)));
 
     [Fact]
+    public void Managed_site_excludes_arbitrary_commands_and_other_outputs()
+    {
+        var recipe = new ProjectDeclaration(1, [], [new("site", "static-site", "dist")]) {
+            ManagedBuild = RepositoryPipelineRules.OfficeNodeStatic,
+            Environment = new("linux", "x64", new(1, 1024, 4096)) { TemplateId = "approved" }
+        };
+        static ProjectDeclaration RoundTrip(ProjectDeclaration d) =>
+            RepositoryPipelineRules.Parse(JsonSerializer.SerializeToUtf8Bytes(d, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+        Assert.Equal(recipe.ManagedBuild, RoundTrip(recipe).ManagedBuild);
+        foreach (var other in new[] {
+            recipe with { ManagedBuild = "unknown" }, recipe with { Environment = null },
+            recipe with { Steps = [new("extra", ["node"])] },
+            recipe with { Software = [new("tool", "tool", "1", "guest:/usr/bin/tool", new string('a',64), "test")] },
+            recipe with { Outputs = [new("site", "static-site", ".")] },
+            recipe with { Outputs = [.. recipe.Outputs, new("log", "file", "build.log")] }
+        }) Assert.Throws<InvalidDataException>(() => RoundTrip(other));
+    }
+
+    [Fact]
     public void Every_command_requires_a_tool_and_repository_bytes_must_match()
     {
         var plan = RepositoryPipelineRules.Parse("""{"version":1,"steps":[{"id":"build","argv":["node","build.js"]}],"outputs":[]}"""u8.ToArray());
