@@ -250,6 +250,8 @@ public sealed record WorkExecutionAssignment(Guid ExecutionId, Guid StageExecuti
     public Guid? AgentInstallationId { get; init; }
     public long PlanningRevision { get; init; }
     public IReadOnlyList<string> PermittedOutcomes { get; init; } = [];
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public WorkResultContract? ResultContract { get; init; }
     public string? Handler { get; init; }
     public Guid? WorkflowTicketId { get; init; }
     public QaDeployment? QualityDeployment { get; init; }

@@ -1,5 +1,7 @@
 # C-Sweet Work Management Contracts
 
+Version 5.32.0 adds optional WorkExecutionAssignment.ResultContract and WorkSchema v1. Use CheckDefinition before publication and Check on a value. Empty definitions retain generic JSON compatibility. Allowed types are object, array, string, number, integer, boolean and null. Declare properties, required names, boolean additionalProperties, items, minItems, maxItems, minLength, maxLength, minimum, maximum and scalar enum as appropriate. Only title and description are annotations. Set x-csweet-proof to true on a required string or list for nonblank evidence. Document access and independent provenance require current host verification. Limits are 64 KiB per definition, 1 MiB per value, depth 24, 256 fields per object and 4096 entries per array.
+
 Version 5.31.0 adds the optional `ReturnCriteria` field to `ControlWorkDeliveryPlanRequest`. The `return-review-criteria` action lets the assigned manager move misplaced checks back to linked open issues at a stopped document review. It preserves the document, review history and independent review obligation.
 
 Version 5.29.0 adds optional archive paging to `work.delivery.evidence.read.v1`. Set `ArchiveOffset` to zero for the first page. Advance by the actual byte count until `ArchiveLength` is reached. Verify the candidate, commit, offsets, total length and full archive SHA-256 before use. Omitting the offset keeps the original behavior.
