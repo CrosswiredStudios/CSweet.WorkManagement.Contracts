@@ -8,6 +8,8 @@ public static class WorkstreamCapabilityNames
     public const string ReadV1 = "platform.workstream.read.v1";
     public const string PlanProposeV2 = "platform.workstream.plan.propose.v2";
     public const string ChangeProposeV1 = "platform.workstream.change.propose.v1";
+    public const string ReadOutcomesV1 = "platform.workstream.outcomes.read.v1";
+    public const string ReconcileOutcomesV1 = "platform.workstream.outcomes.reconcile.v1";
     public const string CompleteDeliveryV1 = "platform.workstream.delivery.complete.v1";
     public const string AdvanceLifecycleV1 = "platform.workstream.lifecycle.advance.v1";
     public const string GateReadV1 = "platform.workstream.gate.read.v1";
