@@ -66,6 +66,7 @@ public static class WorkstreamEventNames
     public const string GateDecidedV1 = "com.csweet.workstream.gate.decided.v1";
     public const string DecisionRequestedV1 = "com.csweet.decision.requested.v1";
     public const string DecisionDecidedV1 = "com.csweet.decision.decided.v1";
+    public const string DecisionWithdrawnV1 = "com.csweet.decision.withdrawn.v1";
     public const string ArtifactRevisionSubmittedV1 = "com.csweet.artifact.revision.submitted.v1";
     public const string ArtifactRevisionDecidedV1 = "com.csweet.artifact.revision.decided.v1";
     public const string ArtifactPackageSubmittedV1 = "com.csweet.artifact.package.submitted.v1";
@@ -438,6 +439,13 @@ public sealed record DecisionRequest(
     Guid? SupersedesDecisionId,
     string IdempotencyKey,
     JsonElement? TypeData = null);
+
+/// <summary>
+/// Alternate payload for DecisionCapabilityNames.RequestV1. The requesting employee and installation
+/// may withdraw their own unanswered request. The decision and expected revision identify one effect.
+/// A withdrawal grants no authority and never selects an option.
+/// </summary>
+public sealed record WithdrawDecisionRequest(Guid WithdrawDecisionId, long ExpectedRevision, string Reason);
 
 public sealed record ReadDecisionRequest(Guid? DecisionId = null, Guid? WorkstreamId = null, bool PendingOnly = false);
 

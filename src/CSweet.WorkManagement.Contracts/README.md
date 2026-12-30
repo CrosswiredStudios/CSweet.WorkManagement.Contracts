@@ -1,5 +1,7 @@
 # C-Sweet Work Management Contracts
 
+Version 5.35.0 lets an employee withdraw its own pending decision through `DecisionCapabilityNames.RequestV1` with a `WithdrawDecisionRequest`. The host returns a cancelled record and emits `DecisionWithdrawnV1`. Replaying the same revision and reason is safe. Withdrawal never records an answer or approves work.
+
 Version 5.34.0 adds project requirement pages, scoped coverage reconciliation, evidence references and decision policies. Existing capabilities keep their contracts.
 
 Version 5.33.0 adds scoped stage reads and WorkOperationFacts to the recovery contract. Supply StageExecutionId together with the task or delivery execution id. A receipt describes the observed operation. Current authorization is still required for every action.
