@@ -1,5 +1,7 @@
 # C-Sweet Work Management Contracts
 
+Version 5.36.0 adds a proposal review to `ReconcileWorkOutcomesRequest`. Submit the review with empty `Changes` and check the returned `ReviewedProposalDigest` before publication. Existing coverage changes keep their wire format.
+
 Version 5.35.0 lets an employee withdraw its own pending decision through `DecisionCapabilityNames.RequestV1` with a `WithdrawDecisionRequest`. The host returns a cancelled record and emits `DecisionWithdrawnV1`. Replaying the same revision and reason is safe. Withdrawal never records an answer or approves work.
 
 Version 5.34.0 adds project requirement pages, scoped coverage reconciliation, evidence references and decision policies. Existing capabilities keep their contracts.
