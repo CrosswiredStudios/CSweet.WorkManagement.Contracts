@@ -46,8 +46,35 @@ public sealed record WorkOutcomePolicy(string Key, string BasisDigest, string Op
     public const string Replace = "replace";
 }
 
+/// <summary>A reviewed interpretation of an approved source. Item keys are provisional,
+/// scoped to one proposal. References to prior proof or work convey no authority.</summary>
+public sealed record WorkProposedResult(string Key, string Statement, string[] OutcomeKeys,
+    string[] ProposalItemKeys, bool SeparateReview)
+{
+    public Guid[]? ExistingWorkItemIds { get; init; }
+    public WorkOutcomeProof[]? ReusedProofs { get; init; }
+    public WorkOutcomeDecision? AwaitingDecision { get; init; }
+}
+
+/// <summary>Immutable planned content, including parent and prerequisite keys before ID allocation.</summary>
+public sealed record WorkProposedItem(string Key, string ContentDigest, bool Executable);
+
+/// <summary>The authenticated manager reviews a bounded proposal against the expected project basis.
+/// This is neither a lease nor a decision about delivery.</summary>
+public sealed record WorkProposalReview(Guid BoardId, Guid CoordinationSessionId, string ArtifactDigest,
+    WorkProposedItem[] Items, WorkProposedResult[] Results);
+
 public sealed record ReconcileWorkOutcomesRequest(Guid WorkstreamId, WorkOutcomeBasis Expected,
-    IReadOnlyList<WorkOutcomeCoverage> Changes, string IdempotencyKey);
+    IReadOnlyList<WorkOutcomeCoverage> Changes, string IdempotencyKey)
+{
+    /// <summary>Submit by itself with empty Changes before publication. Older hosts reject an empty change set.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public WorkProposalReview? Proposal { get; init; }
+}
 
 public sealed record WorkOutcomeReceipt(Guid WorkstreamId, WorkOutcomeBasis Basis, bool Applied,
-    IReadOnlyList<string> ChangedKeys, string? Conflict = null);
+    IReadOnlyList<string> ChangedKeys, string? Conflict = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ReviewedProposalDigest { get; init; }
+}
